@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
+import 'rooms_screen.dart';
+import 'subjects_screen.dart';
+import 'instructors_screen.dart';
+import 'sections_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -34,36 +38,31 @@ class _MainShellState extends State<MainShell> {
           subtitle: 'Overview & Quick Actions (Phase 6)',
           onQuickNavigate: _navigateTo,
         );
+
       case 1:
         return const _PlaceholderPage(
           title: 'Class Schedules',
           subtitle: 'Schedule Builder & Conflict Engine (Phase 5)',
         );
+
       case 2:
-        return const _PlaceholderPage(
-          title: 'Room Management',
-          subtitle: 'Campus Rooms & Utilization (Phase 4)',
-        );
+      return const RoomsScreen();
+
       case 3:
-        return const _PlaceholderPage(
-          title: 'Subject Management',
-          subtitle: 'Courses, Codes & Units (Phase 4)',
-        );
+      return const SubjectsScreen();
+
       case 4:
-        return const _PlaceholderPage(
-          title: 'Instructor Management',
-          subtitle: 'Faculty, Availability & Teachable Subjects (Phase 4)',
-        );
+      return const InstructorsScreen();
+
       case 5:
-        return const _PlaceholderPage(
-          title: 'Section Management',
-          subtitle: 'Student Sections & Grade Levels (Phase 4)',
-        );
+      return const SectionsScreen();
+
       case 6:
         return const _PlaceholderPage(
           title: 'Reports',
           subtitle: 'Printable & PDF Schedule Reports (Phase 7)',
         );
+        
       default:
         return const SizedBox.shrink();
     }
