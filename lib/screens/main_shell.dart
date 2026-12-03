@@ -6,6 +6,7 @@ import 'subjects_screen.dart';
 import 'instructors_screen.dart';
 import 'sections_screen.dart';
 import 'schedules_screen.dart';
+import 'dashboard_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -34,15 +35,11 @@ class _MainShellState extends State<MainShell> {
   Widget _buildActivePage() {
     switch (_selectedIndex) {
       case 0:
-        return _PlaceholderPage(
-          title: 'Dashboard',
-          subtitle: 'Overview & Quick Actions (Phase 6)',
-          onQuickNavigate: _navigateTo,
-        );
+      return DashboardScreen(onNavigate: _navigateTo);
 
       case 1:
-        return const SchedulesScreen();
-        
+      return const SchedulesScreen();
+
       case 2:
       return const RoomsScreen();
 
