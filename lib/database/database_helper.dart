@@ -116,14 +116,14 @@ class DatabaseHelper {
         FOREIGN KEY (subject_code) REFERENCES subjects (subject_code) ON DELETE CASCADE
       )
     ''');
+    final defaultPasswordHash = sha256.convert(utf8.encode('admin123')).toString();
 
-    //Default admin account
     await db.insert('users', {
       'username': 'admin',
-      'password': 'admin123', // We will hash this in Phase 3
+      'password': defaultPasswordHash,
       'role': 'Admin',
     });
-  }
+  } 
 
   Future<void> close() async {
     final db = await instance.database;
