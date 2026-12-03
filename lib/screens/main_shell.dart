@@ -5,6 +5,7 @@ import 'rooms_screen.dart';
 import 'subjects_screen.dart';
 import 'instructors_screen.dart';
 import 'sections_screen.dart';
+import 'schedules_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -40,11 +41,8 @@ class _MainShellState extends State<MainShell> {
         );
 
       case 1:
-        return const _PlaceholderPage(
-          title: 'Class Schedules',
-          subtitle: 'Schedule Builder & Conflict Engine (Phase 5)',
-        );
-
+        return const SchedulesScreen();
+        
       case 2:
       return const RoomsScreen();
 
@@ -62,7 +60,7 @@ class _MainShellState extends State<MainShell> {
           title: 'Reports',
           subtitle: 'Printable & PDF Schedule Reports (Phase 7)',
         );
-        
+
       default:
         return const SizedBox.shrink();
     }
