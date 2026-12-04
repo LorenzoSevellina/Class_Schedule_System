@@ -22,10 +22,10 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
   List<SectionModel> _sections = [];
   List<ScheduleModel> _schedules = [];
 
-  // Editing state (null when creating a new schedule)
+ 
   int? _editingScheduleId;
 
-  // Form selections (all fixed dropdowns)
+  
   String? _selectedSubjectCode;
   int? _selectedInstructorId;
   int? _selectedRoomId;
@@ -35,7 +35,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
   String _selectedSemester = ScheduleConstants.semesters.first;
   String _selectedSchoolYear = ScheduleConstants.schoolYears.first;
 
-  // Search & Multi-Filters (Teacher, Room, Subject, Section, Semester)
+  // Search w/ filters
   String _searchQuery = '';
   int? _filterTeacherId;
   int? _filterRoomId;
@@ -297,7 +297,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
           ),
           const SizedBox(height: 20),
 
-          // ==================== SCHEDULE BUILDER CARD ====================
+          // Schedule maker card
           Card(
             color: Colors.white,
             shape: RoundedRectangleBorder(
@@ -315,7 +315,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                     spacing: 16,
                     runSpacing: 16,
                     children: [
-                      // 1. SUBJECT DROPDOWN
+                      // Dropdown for subjects
                       SizedBox(
                         width: 280,
                         child: DropdownButtonFormField<String>(
@@ -344,7 +344,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 2. QUALIFIED TEACHER DROPDOWN
+                      //Teacher dropdown
                       SizedBox(
                         width: 280,
                         child: DropdownButtonFormField<int>(
@@ -376,7 +376,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 3. ROOM DROPDOWN
+                      //Room dropdown
                       SizedBox(
                         width: 240,
                         child: DropdownButtonFormField<int>(
@@ -404,7 +404,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 4. GRADE LEVEL / SECTION DROPDOWN
+                      // Grade & section dropdown
                       SizedBox(
                         width: 250,
                         child: DropdownButtonFormField<int>(
@@ -432,7 +432,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 5. DAY PATTERN DROPDOWN
+                      //day dropdown
                       SizedBox(
                         width: 160,
                         child: DropdownButtonFormField<String>(
@@ -457,7 +457,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 6. FIXED TIME SLOT DROPDOWN
+                      // Fixed time slot dropdown
                       SizedBox(
                         width: 240,
                         child: DropdownButtonFormField<int>(
@@ -488,7 +488,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 7. SEMESTER DROPDOWN
+                      //Semester dropdown
                       SizedBox(
                         width: 200,
                         child: DropdownButtonFormField<String>(
@@ -515,7 +515,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         ),
                       ),
 
-                      // 8. SCHOOL YEAR DROPDOWN
+                      // School year dropdown
                       SizedBox(
                         width: 180,
                         child: DropdownButtonFormField<String>(
@@ -543,7 +543,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // ACTION BUTTONS
+                  //action button
                   Wrap(
                     spacing: 12,
                     runSpacing: 8,
@@ -581,7 +581,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                     ],
                   ),
 
-                  // CONFLICT ALERT BANNER
+                  // conflict banner
                   if (_conflictAlerts.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Container(
@@ -630,7 +630,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
           const SizedBox(height: 28),
 
-          // ==================== SEARCH & FILTER SCHEDULES ====================
+        //======== Search and filter
           Row(
             children: [
               const Expanded(
@@ -656,7 +656,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
             spacing: 12,
             runSpacing: 12,
             children: [
-              // Search box
+              //Search box
               SizedBox(
                 width: 280,
                 child: TextField(
@@ -671,7 +671,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                 ),
               ),
 
-              // Filter by Teacher
+              //Filter by teacher
               SizedBox(
                 width: 210,
                 child: DropdownButtonFormField<int?>(
@@ -697,7 +697,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                 ),
               ),
 
-              // Filter by Room
+              //Filter by room
               SizedBox(
                 width: 190,
                 child: DropdownButtonFormField<int?>(
@@ -723,7 +723,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                 ),
               ),
 
-              // Filter by Subject
+              //Filter by subject
               SizedBox(
                 width: 210,
                 child: DropdownButtonFormField<String?>(
@@ -752,7 +752,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                 ),
               ),
 
-              // Filter by Section
+              //Filter by section
               SizedBox(
                 width: 210,
                 child: DropdownButtonFormField<int?>(
@@ -781,7 +781,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                 ),
               ),
 
-              // Filter by Semester
+              //filter by semester
               SizedBox(
                 width: 180,
                 child: DropdownButtonFormField<String>(
@@ -805,7 +805,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
           ),
           const SizedBox(height: 16),
 
-          // ==================== SCHEDULES DATA TABLE ====================
+          //=========== Schedule Data Table
           Card(
             child: _filteredSchedules.isEmpty
                 ? const Padding(

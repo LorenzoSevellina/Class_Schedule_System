@@ -7,6 +7,7 @@ import 'instructors_screen.dart';
 import 'sections_screen.dart';
 import 'schedules_screen.dart';
 import 'dashboard_screen.dart';
+import 'reports_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -53,10 +54,7 @@ class _MainShellState extends State<MainShell> {
       return const SectionsScreen();
 
       case 6:
-        return const _PlaceholderPage(
-          title: 'Reports',
-          subtitle: 'Printable & PDF Schedule Reports (Phase 7)',
-        );
+      return const ReportsScreen();
 
       default:
         return const SizedBox.shrink();

@@ -87,7 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ==================== HEADER ====================
+          // ==========Header
           Row(
             children: [
               const Expanded(
@@ -117,7 +117,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 20),
 
-          // ==================== KPI SUMMARY CARDS ====================
+          // ============= Summary Cards
           Wrap(
             spacing: 16,
             runSpacing: 16,
@@ -166,7 +166,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 28),
 
-          // ==================== QUICK ACTIONS ====================
+          // ==============Quick action
           const Text(
             'Quick Actions',
             style: TextStyle(
@@ -221,7 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 28),
 
-          // ==================== ROOM AVAILABILITY BREAKDOWN ====================
+          // ============ Availability for room
           Card(
             color: Colors.white,
             child: Padding(
@@ -265,7 +265,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 28),
 
-          // ==================== RECENT SCHEDULES PREVIEW ====================
+          // ========Schedule preview
           Row(
             children: [
               const Expanded(

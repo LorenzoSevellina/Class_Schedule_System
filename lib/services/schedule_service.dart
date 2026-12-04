@@ -5,7 +5,7 @@ class ScheduleService {
   static final ScheduleService instance = ScheduleService._init();
   ScheduleService._init();
 
-  /// Fetch all schedules with readable names from joined tables
+  //Fetch all schedules 
   Future<List<ScheduleModel>> getSchedules({
     String? schoolYear,
     String? semester,
@@ -51,7 +51,7 @@ class ScheduleService {
     return rows.map((row) => ScheduleModel.fromMap(row)).toList();
   }
 
-  /// Expands day pattern strings (e.g., "MWF", "TTH", "TH") into individual day codes
+  //Expands day pattern strings
   Set<String> _expandDays(String dayPattern) {
     final normalized = dayPattern.toUpperCase().trim();
     final Set<String> days = {};
@@ -99,7 +99,7 @@ class ScheduleService {
     final List<String> conflicts = [];
     final db = await DatabaseHelper.instance.database;
 
-    // 1. Check Room Maintenance status
+    //Check Room Maintenance status
     final roomRows = await db.query(
       'rooms',
       where: 'room_id = ?',
@@ -111,7 +111,7 @@ class ScheduleService {
       );
     }
 
-    // 2. Fetch existing schedules in the same Semester & School Year
+    //Get existing schedules in the same Semester & School Year
     final existingSchedules = await getSchedules(
       schoolYear: candidate.schoolYear,
       semester: candidate.semester,
