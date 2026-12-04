@@ -78,9 +78,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
       if (_selectedRoomId == null && _rooms.isNotEmpty) {
         _selectedRoomId = _rooms.first.roomId;
       }
-      if (_selectedSectionId == null && _sections.isNotEmpty) {
-        _selectedSectionId = _sections.first.sectionId;
-      }
+      _syncEligibleSection();
       _isLoading = false;
     });
   }
@@ -91,6 +89,30 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
         .where((inst) =>
             inst.teachableSubjectCodes.contains(_selectedSubjectCode))
         .toList();
+  }
+
+  /// Sections that can take the selected subject: same department, or any
+  /// section when the subject is General Education.
+  List<SectionModel> get _eligibleSections {
+    if (_selectedSubjectCode == null) return _sections;
+    final match = _subjects.where((s) => s.subjectCode == _selectedSubjectCode);
+    if (match.isEmpty) return _sections;
+    final dept = match.first.department;
+    return _sections
+        .where((sec) => ScheduleConstants.sectionAcceptsSubject(
+              sectionDepartment: sec.department,
+              subjectDepartment: dept,
+            ))
+        .toList();
+  }
+
+  void _syncEligibleSection() {
+    final eligible = _eligibleSections;
+    if (eligible.isEmpty) {
+      _selectedSectionId = null;
+    } else if (!eligible.any((s) => s.sectionId == _selectedSectionId)) {
+      _selectedSectionId = eligible.first.sectionId;
+    }
   }
 
   void _syncQualifiedInstructor() {
@@ -137,12 +159,16 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
           ? sched.roomId
           : (_rooms.isNotEmpty ? _rooms.first.roomId : null);
 
-      _selectedSectionId = _sections.any((sec) => sec.sectionId == sched.sectionId)
-          ? sched.sectionId
-          : (_sections.isNotEmpty ? _sections.first.sectionId : null);
+      _selectedSectionId =
+          _eligibleSections.any((sec) => sec.sectionId == sched.sectionId)
+              ? sched.sectionId
+              : (_eligibleSections.isNotEmpty
+                  ? _eligibleSections.first.sectionId
+                  : null);
 
-      _selectedDay = ScheduleConstants.dayPatterns.contains(sched.day)
-          ? sched.day
+      final editDay = ScheduleConstants.normalizeDay(sched.day);
+      _selectedDay = ScheduleConstants.dayPatterns.contains(editDay)
+          ? editDay
           : ScheduleConstants.dayPatterns.first;
       _selectedTimeSlotIndex = slotIndex >= 0 ? slotIndex : 0;
       _selectedSemester = ScheduleConstants.semesters.contains(sched.semester)
@@ -266,7 +292,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
           (s.instructorName ?? '').toLowerCase().contains(q) ||
           (s.roomName ?? '').toLowerCase().contains(q) ||
           (s.sectionName ?? '').toLowerCase().contains(q) ||
-          s.day.toLowerCase().contains(q);
+          ScheduleConstants.normalizeDay(s.day).toLowerCase().contains(q);
     }).toList();
   }
 
@@ -340,6 +366,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                             setState(() {
                               _selectedSubjectCode = val;
                               _syncQualifiedInstructor();
+                              _syncEligibleSection();
                               _conflictAlerts = [];
                             });
                           },
@@ -412,11 +439,15 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         child: DropdownButtonFormField<int>(
                           isExpanded: true,
                           initialValue: _selectedSectionId,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'GRADE LEVEL / SECTION',
-                            border: OutlineInputBorder(),
+                            border: const OutlineInputBorder(),
+                            helperText: _eligibleSections.isEmpty
+                                ? 'No section matches this subject\'s department'
+                                : null,
+                            helperStyle: const TextStyle(color: Colors.red),
                           ),
-                          items: _sections
+                          items: _eligibleSections
                               .map((sec) => DropdownMenuItem(
                                     value: sec.sectionId,
                                     child: Text(
@@ -436,7 +467,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       //day dropdown
                       SizedBox(
-                        width: Responsive.fieldWidth(context, 160),
+                        width: Responsive.fieldWidth(context, 280),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           initialValue: _selectedDay,
@@ -844,7 +875,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                             DataCell(Text(sched.instructorName ?? '-')),
                             DataCell(Text(sched.roomName ?? '-')),
                             DataCell(Text(sched.sectionName ?? '-')),
-                            DataCell(Text(sched.day)),
+                            DataCell(Text(ScheduleConstants.normalizeDay(sched.day))),
                             DataCell(Text(_format12Hour(sched.startTime))),
                             DataCell(Text(_format12Hour(sched.endTime))),
                             DataCell(Text(

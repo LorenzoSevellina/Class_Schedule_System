@@ -1,5 +1,6 @@
 import '../database/database_helper.dart';
 import '../models/schedule_model.dart';
+import '../constants/schedule_constants.dart';
 
 class ScheduleService {
   static final ScheduleService instance = ScheduleService._init();
@@ -52,7 +53,29 @@ class ScheduleService {
   }
 
   //Expands day pattern strings
+  static const _dayNameCodes = {
+    'monday': 'M',
+    'tuesday': 'T',
+    'wednesday': 'W',
+    'thursday': 'TH',
+    'friday': 'F',
+    'saturday': 'S',
+    'sunday': 'SU',
+  };
+
   static Set<String> _expandDays(String dayPattern) {
+    final lower = dayPattern.toLowerCase();
+
+    // Full names, e.g. "Monday / Wednesday / Friday" or "Tuesday".
+    if (RegExp(r'[a-z]{4,}').hasMatch(lower)) {
+      final days = <String>{};
+      _dayNameCodes.forEach((name, code) {
+        if (lower.contains(name)) days.add(code);
+      });
+      return days;
+    }
+
+    // Old short codes, e.g. "MWF", "TTH".
     final normalized = dayPattern.toUpperCase().trim();
     final Set<String> days = {};
     int i = 0;
@@ -111,6 +134,34 @@ class ScheduleService {
       );
     }
 
+    // The section must belong to the subject's department (General Education
+    // subjects can go to any section).
+    final subjectRows = await db.query(
+      'subjects',
+      columns: ['department'],
+      where: 'subject_code = ?',
+      whereArgs: [candidate.subjectCode],
+    );
+    final sectionRows = await db.query(
+      'sections',
+      columns: ['section_name', 'department'],
+      where: 'section_id = ?',
+      whereArgs: [candidate.sectionId],
+    );
+    if (subjectRows.isNotEmpty && sectionRows.isNotEmpty) {
+      final subjectDept = subjectRows.first['department'] as String;
+      final sectionDept = sectionRows.first['department'] as String?;
+      if (!ScheduleConstants.sectionAcceptsSubject(
+        sectionDepartment: sectionDept,
+        subjectDepartment: subjectDept,
+      )) {
+        conflicts.add(
+          'Department Mismatch: ${candidate.subjectCode} is a $subjectDept subject, '
+          'but ${sectionRows.first['section_name']} belongs to $sectionDept.',
+        );
+      }
+    }
+
     //Get existing schedules in the same Semester & School Year
     final existingSchedules = await getSchedules(
       schoolYear: candidate.schoolYear,
@@ -134,11 +185,12 @@ class ScheduleService {
       }
 
       final timeLabel =
-          '${existing.day} ${existing.startTime}-${existing.endTime}';
+          '${ScheduleConstants.normalizeDay(existing.day)} ${existing.startTime}-${existing.endTime}';
 
       if (existing.subjectCode == candidate.subjectCode &&
           existing.sectionId == candidate.sectionId &&
-          existing.day == candidate.day &&
+          ScheduleConstants.normalizeDay(existing.day) ==
+              ScheduleConstants.normalizeDay(candidate.day) &&
           existing.startTime == candidate.startTime) {
         conflicts.add(
           'Duplicate Schedule: ${existing.subjectCode} for ${existing.sectionName} is already scheduled on $timeLabel.',

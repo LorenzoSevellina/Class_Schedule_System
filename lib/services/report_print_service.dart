@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../models/schedule_model.dart';
 import '../models/subject_model.dart';
+import '../constants/schedule_constants.dart';
 
 class ReportPrintService {
   static String _format12Hour(String time24) {
@@ -139,7 +140,7 @@ class ReportPrintService {
                     s.instructorName ?? '-',
                     s.roomName ?? '-',
                     s.sectionName ?? '-',
-                    s.day,
+                    ScheduleConstants.normalizeDay(s.day),
                     _format12Hour(s.startTime),
                     _format12Hour(s.endTime),
                   ];

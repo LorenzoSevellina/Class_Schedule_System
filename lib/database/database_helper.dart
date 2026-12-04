@@ -2,6 +2,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
+import '../constants/schedule_constants.dart';
 
 class DatabaseHelper {
   // Singleton instance
@@ -22,10 +23,28 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onConfigure: _onConfigure,
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
+  }
+
+  // Runs when an existing database file is older than the current version.
+  Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Sections now belong to a department (null = not assigned yet).
+      await db.execute('ALTER TABLE sections ADD COLUMN department TEXT');
+      // Days are now stored as full names (Monday, Tuesday, ...).
+      for (final entry in ScheduleConstants.legacyDays.entries) {
+        await db.update(
+          'schedules',
+          {'day': entry.value},
+          where: 'day = ?',
+          whereArgs: [entry.key],
+        );
+      }
+    }
   }
 
   // Enable Foreign Key constraints in SQLite
@@ -82,7 +101,8 @@ class DatabaseHelper {
       CREATE TABLE sections (
         section_id INTEGER PRIMARY KEY AUTOINCREMENT,
         section_name TEXT NOT NULL UNIQUE,
-        grade_level TEXT NOT NULL
+        grade_level TEXT NOT NULL,
+        department TEXT
       )
     ''');
 

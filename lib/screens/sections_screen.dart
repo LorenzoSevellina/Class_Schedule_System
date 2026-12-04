@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/schedule_constants.dart';
 import '../models/section_model.dart';
 import '../services/resource_service.dart';
 import '../widgets/confirm_delete.dart';
@@ -35,8 +36,10 @@ class _SectionsScreenState extends State<SectionsScreen> {
 
   List<SectionModel> get _filteredSections {
     return _sections.where((s) {
-      return s.sectionName.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          s.gradeLevel.toLowerCase().contains(_searchQuery.toLowerCase());
+      final q = _searchQuery.toLowerCase();
+      return s.sectionName.toLowerCase().contains(q) ||
+          s.gradeLevel.toLowerCase().contains(q) ||
+          (s.department ?? '').toLowerCase().contains(q);
     }).toList();
   }
 
@@ -44,6 +47,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
     final isEdit = existing != null;
     final nameCtrl = TextEditingController(text: existing?.sectionName ?? '');
     final levelCtrl = TextEditingController(text: existing?.gradeLevel ?? '');
+    String? selectedDepartment = existing?.department;
     final formKey = GlobalKey<FormState>();
 
     showDialog(
@@ -79,6 +83,29 @@ class _SectionsScreenState extends State<SectionsScreen> {
                   validator: (v) =>
                       v == null || v.trim().isEmpty ? 'Required' : null,
                 ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: selectedDepartment,
+                  decoration: const InputDecoration(
+                    labelText: 'Department',
+                    helperText:
+                        'Only this department\'s subjects (and General Education) can be scheduled for this section',
+                    helperMaxLines: 3,
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    ...ScheduleConstants.sectionDepartments,
+                    if (selectedDepartment != null &&
+                        !ScheduleConstants.sectionDepartments
+                            .contains(selectedDepartment))
+                      selectedDepartment!,
+                  ]
+                      .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                      .toList(),
+                  onChanged: (v) => selectedDepartment = v,
+                  validator: (v) => v == null ? 'Required' : null,
+                ),
               ],
             ),
             ),
@@ -96,6 +123,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
                 sectionId: existing?.sectionId,
                 sectionName: nameCtrl.text.trim(),
                 gradeLevel: levelCtrl.text.trim(),
+                department: selectedDepartment,
               );
               try {
                 if (isEdit) {
@@ -144,7 +172,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
                         color: Color(0xFF022249),
                       ),
                     ),
-                    Text('Manage student sections, IDs, and grade/year levels'),
+                    Text('Manage student sections, departments, and grade/year levels'),
                   ],
                 ),
               ),
@@ -161,7 +189,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
           const SizedBox(height: 16),
           TextField(
             decoration: const InputDecoration(
-              hintText: 'Search sections by name or level...',
+              hintText: 'Search sections by name, level or department...',
               prefixIcon: Icon(Icons.search),
               border: OutlineInputBorder(),
               filled: true,
@@ -178,14 +206,12 @@ class _SectionsScreenState extends State<SectionsScreen> {
                         child: Text('No sections found. Click "+ Add Section".'),
                       )
                     : Card(
-                        child: SingleChildScrollView(
-                          
-                          child: SingleChildScrollView(
-                            child: AdaptiveDataTable(
+                        child: AdaptiveDataTable(
                               columns: const [
                                 DataColumn(label: Text('SECTION ID')),
                                 DataColumn(label: Text('SECTION NAME')),
                                 DataColumn(label: Text('GRADE / YEAR LEVEL')),
+                                DataColumn(label: Text('DEPARTMENT')),
                                 DataColumn(label: Text('ACTIONS')),
                               ],
                               rows: _filteredSections.map((sec) {
@@ -197,6 +223,14 @@ class _SectionsScreenState extends State<SectionsScreen> {
                                         fontWeight: FontWeight.bold),
                                   )),
                                   DataCell(Text(sec.gradeLevel)),
+                                  DataCell(Text(
+                                    sec.department ?? 'Not assigned',
+                                    style: TextStyle(
+                                      color: sec.department == null
+                                          ? Colors.orange.shade800
+                                          : null,
+                                    ),
+                                  )),
                                   DataCell(Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -233,8 +267,6 @@ class _SectionsScreenState extends State<SectionsScreen> {
                                 ]);
                               }).toList(),
                             ),
-                          ),
-                        ),
                       ),
           ),
         ],

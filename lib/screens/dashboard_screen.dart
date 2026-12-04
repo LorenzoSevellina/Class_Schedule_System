@@ -8,6 +8,7 @@ import '../services/resource_service.dart';
 import '../services/schedule_service.dart';
 import '../widgets/adaptive_data_table.dart';
 import '../theme/responsive.dart';
+import '../constants/schedule_constants.dart';
 
 class DashboardScreen extends StatefulWidget {
   final ValueChanged<int> onNavigate;
@@ -331,7 +332,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           DataCell(Text(sched.instructorName ?? '-')),
                           DataCell(Text(sched.roomName ?? '-')),
                           DataCell(Text(sched.sectionName ?? '-')),
-                          DataCell(Text(sched.day)),
+                          DataCell(Text(ScheduleConstants.normalizeDay(sched.day))),
                           DataCell(Text(
                             '${_format12Hour(sched.startTime)} - ${_format12Hour(sched.endTime)}',
                           )),

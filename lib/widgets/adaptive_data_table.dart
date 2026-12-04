@@ -1,12 +1,14 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/responsive.dart';
 
 /// Drop-in replacement for [DataTable].
-/// - Tablet / desktop: a normal horizontally scrollable DataTable.
+/// - Tablet / desktop: a table with a always-visible horizontal scrollbar fixed
+///   at the bottom of the table, so every column can be reached.
 /// - Phone: every row becomes a card (first column = title, last "ACTIONS"
 ///   column = buttons), so nothing needs sideways scrolling.
-class AdaptiveDataTable extends StatelessWidget {
+class AdaptiveDataTable extends StatefulWidget {
   final List<DataColumn> columns;
   final List<DataRow> rows;
   final WidgetStateProperty<Color?>? headingRowColor;
@@ -20,26 +22,90 @@ class AdaptiveDataTable extends StatelessWidget {
     this.dataRowMaxHeight,
   });
 
+  @override
+  State<AdaptiveDataTable> createState() => _AdaptiveDataTableState();
+
   static String _label(DataColumn c) {
     final w = c.label;
     return w is Text ? (w.data ?? '') : '';
   }
+}
+
+class _AdaptiveDataTableState extends State<AdaptiveDataTable> {
+  final ScrollController _horizontal = ScrollController();
+  final ScrollController _vertical = ScrollController();
+
+  @override
+  void dispose() {
+    _horizontal.dispose();
+    _vertical.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!Responsive.isPhone(context)) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columns: columns,
-          rows: rows,
-          headingRowColor: headingRowColor,
-          dataRowMaxHeight: dataRowMaxHeight,
-        ),
-      );
-    }
+    if (!Responsive.isPhone(context)) return _buildTable(context);
+    return _buildCards(context);
+  }
 
-    final labels = columns.map(_label).toList();
+  Widget _buildTable(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Inside a bounded area (e.g. an Expanded card) use all of it,
+        // otherwise cap the height so the bottom scrollbar stays on screen.
+        final maxHeight = constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : math.min(MediaQuery.sizeOf(context).height * 0.65, 560.0);
+        final minWidth =
+            constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
+
+        return ScrollbarTheme(
+          data: ScrollbarThemeData(
+            thickness: const WidgetStatePropertyAll(10),
+            radius: const Radius.circular(8),
+            thumbVisibility: const WidgetStatePropertyAll(true),
+            trackVisibility: const WidgetStatePropertyAll(true),
+            thumbColor: WidgetStatePropertyAll(
+                AppColors.orange.withValues(alpha: 0.85)),
+            trackColor:
+                WidgetStatePropertyAll(AppColors.navy.withValues(alpha: 0.06)),
+            trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: Scrollbar(
+              controller: _horizontal,
+              child: SingleChildScrollView(
+                controller: _horizontal,
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: minWidth),
+                  child: Scrollbar(
+                    controller: _vertical,
+                    child: SingleChildScrollView(
+                      controller: _vertical,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: DataTable(
+                          columns: widget.columns,
+                          rows: widget.rows,
+                          headingRowColor: widget.headingRowColor,
+                          dataRowMaxHeight: widget.dataRowMaxHeight,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCards(BuildContext context) {
+    final labels = widget.columns.map(AdaptiveDataTable._label).toList();
     final actionsIndex = labels.lastIndexOf('ACTIONS');
     int titleIndex = 0;
     for (int i = 0; i < labels.length; i++) {
@@ -49,19 +115,29 @@ class AdaptiveDataTable extends StatelessWidget {
       }
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        children: [
-          for (final row in rows)
-            _RowCard(
-              labels: labels,
-              row: row,
-              titleIndex: titleIndex,
-              actionsIndex: actionsIndex,
-            ),
-        ],
-      ),
+    final cards = [
+      for (final row in widget.rows)
+        _RowCard(
+          labels: labels,
+          row: row,
+          titleIndex: titleIndex,
+          actionsIndex: actionsIndex,
+        ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.hasBoundedHeight) {
+          return ListView(
+            padding: const EdgeInsets.all(10),
+            children: cards,
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(children: cards),
+        );
+      },
     );
   }
 }

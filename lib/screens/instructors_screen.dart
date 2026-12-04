@@ -277,10 +277,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                             'No instructors found. Click "+ Add Instructor".'),
                       )
                     : Card(
-                        child: SingleChildScrollView(
-                          
-                          child: SingleChildScrollView(
-                            child: AdaptiveDataTable(
+                        child: AdaptiveDataTable(
                               dataRowMaxHeight: 64,
                               columns: const [
                                 DataColumn(label: Text('ID')),
@@ -358,8 +355,6 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                                 ]);
                               }).toList(),
                             ),
-                          ),
-                        ),
                       ),
           ),
         ],

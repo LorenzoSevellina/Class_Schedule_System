@@ -83,7 +83,7 @@ class _ConflictsScreenState extends State<ConflictsScreen> {
       child: Text(
         '${s.subjectCode} - ${s.subjectName ?? ''}  |  ${s.instructorName ?? '-'}  |  '
         '${s.roomName ?? '-'}  |  ${s.sectionName ?? '-'}  |  '
-        '${s.day} ${_format12Hour(s.startTime)} - ${_format12Hour(s.endTime)}',
+        '${ScheduleConstants.normalizeDay(s.day)} ${_format12Hour(s.startTime)} - ${_format12Hour(s.endTime)}',
         style: const TextStyle(fontSize: 13),
       ),
     );

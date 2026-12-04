@@ -5,6 +5,7 @@ import '../theme/responsive.dart';
 import '../widgets/frosted.dart';
 import 'conflicts_screen.dart';
 import 'dashboard_screen.dart';
+import 'database_screen.dart';
 import 'instructors_screen.dart';
 import 'login_screen.dart';
 import 'reports_screen.dart';
@@ -34,6 +35,7 @@ class _MainShellState extends State<MainShell> {
     _NavItem(label: 'Sections', icon: Icons.class_outlined, activeIcon: Icons.class_rounded),
     _NavItem(label: 'Reports', icon: Icons.bar_chart_outlined, activeIcon: Icons.bar_chart_rounded),
     _NavItem(label: 'Conflicts', icon: Icons.warning_amber_rounded, activeIcon: Icons.warning_rounded),
+    _NavItem(label: 'Database', icon: Icons.storage_outlined, activeIcon: Icons.storage_rounded),
   ];
 
   // Shortcuts shown in the phone bottom bar (indexes into _navItems).
@@ -61,6 +63,8 @@ class _MainShellState extends State<MainShell> {
         return const ReportsScreen();
       case 7:
         return ConflictsScreen(onNavigate: _navigateTo);
+      case 8:
+        return const DatabaseScreen();
       default:
         return const SizedBox.shrink();
     }

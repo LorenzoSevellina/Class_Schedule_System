@@ -305,10 +305,7 @@ class SubjectsScreen extends StatefulWidget{
                         child: Text('No subjects found. Click "+ Add Subject".'),
                       )
                     : Card(
-                        child: SingleChildScrollView(
-                          
-                          child: SingleChildScrollView(
-                            child: AdaptiveDataTable(
+                        child: AdaptiveDataTable(
                               columns: const [
                                 DataColumn(label: Text('CODE')),
                                 DataColumn(label: Text('SUBJECT NAME')),
@@ -345,8 +342,6 @@ class SubjectsScreen extends StatefulWidget{
                                 ]);
                               }).toList(),
                             ),
-                          ),
-                        ),
                       ),
           ),
         ],

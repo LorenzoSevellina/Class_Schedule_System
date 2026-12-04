@@ -443,7 +443,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                             DataCell(Text(s.instructorName ?? '-')),
                             DataCell(Text(s.roomName ?? '-')),
                             DataCell(Text(s.sectionName ?? '-')),
-                            DataCell(Text(s.day)),
+                            DataCell(Text(ScheduleConstants.normalizeDay(s.day))),
                             DataCell(Text(_format12Hour(s.startTime))),
                             DataCell(Text(_format12Hour(s.endTime))),
                           ]);

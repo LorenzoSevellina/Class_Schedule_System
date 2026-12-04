@@ -301,10 +301,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
                         child: Text('No rooms found. Click "+ Add Room".'),
                       )
                     : Card(
-                        child: SingleChildScrollView(
-                          
-                          child: SingleChildScrollView(
-                            child: AdaptiveDataTable(
+                        child: AdaptiveDataTable(
                               columns: const [
                                 DataColumn(label: Text('ROOM ID')),
                                 DataColumn(label: Text('ROOM NAME')),
@@ -376,8 +373,6 @@ class _RoomsScreenState extends State<RoomsScreen> {
                                 ]);
                               }).toList(),
                             ),
-                          ),
-                        ),
                       ),
           ),
         ],
