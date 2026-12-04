@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import '../constants/schedule_constants.dart';
 import '../models/instructor_model.dart';
 import '../models/subject_model.dart';
 import '../services/resource_service.dart';
+import '../widgets/confirm_delete.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 class InstructorsScreen extends StatefulWidget {
   const InstructorsScreen({super.key});
@@ -46,7 +50,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
   void _openInstructorDialog({InstructorModel? existing}) {
     final isEdit = existing != null;
     final nameCtrl = TextEditingController(text: existing?.name ?? '');
-    final deptCtrl = TextEditingController(text: existing?.department ?? '');
+    String? selectedDepartment = existing?.department;
     final availCtrl = TextEditingController(
         text: existing?.availability ?? 'Mon, Wed, Fri 8:00 AM - 4:00 PM');
     final selectedCodes =
@@ -79,14 +83,35 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                           v == null || v.trim().isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
-                    TextFormField(
-                      controller: deptCtrl,
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: selectedDepartment,
                       decoration: const InputDecoration(
-                        labelText: 'Department (e.g., Computer Science)',
+                        labelText: 'Department',
                         border: OutlineInputBorder(),
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Required' : null,
+                      items: [
+                        ...ScheduleConstants.departments,
+                        // keep a legacy value so old records can still be edited
+                        if (selectedDepartment != null &&
+                            !ScheduleConstants.departments
+                                .contains(selectedDepartment))
+                          selectedDepartment!,
+                      ]
+                          .map((d) =>
+                              DropdownMenuItem(value: d, child: Text(d)))
+                          .toList(),
+                      onChanged: (val) {
+                        setDialogState(() {
+                          selectedDepartment = val;
+                          // a teacher can only teach subjects of their own department
+                          selectedCodes.removeWhere((code) => !_availableSubjects
+                              .any((s) =>
+                                  s.subjectCode == code &&
+                                  s.department == val));
+                        });
+                      },
+                      validator: (v) => v == null ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -97,21 +122,34 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Subjects Qualified to Teach:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    Text(
+                      selectedDepartment == null
+                          ? 'Subjects Qualified to Teach:'
+                          : 'Subjects Qualified to Teach ($selectedDepartment):',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
-                    if (_availableSubjects.isEmpty)
+                    if (selectedDepartment == null)
                       Text(
-                        'No subjects added yet. Add subjects first in the Subjects tab.',
-                        style: TextStyle(color: Colors.orange.shade800, fontSize: 13),
+                        'Select a department first to see its subjects.',
+                        style: TextStyle(
+                            color: Colors.orange.shade800, fontSize: 13),
+                      )
+                    else if (_availableSubjects
+                        .where((s) => s.department == selectedDepartment)
+                        .isEmpty)
+                      Text(
+                        'No subjects under $selectedDepartment yet. Add them first in the Subjects tab.',
+                        style: TextStyle(
+                            color: Colors.orange.shade800, fontSize: 13),
                       )
                     else
                       Wrap(
                         spacing: 8,
                         runSpacing: 6,
-                        children: _availableSubjects.map((subj) {
+                        children: _availableSubjects
+                            .where((s) => s.department == selectedDepartment)
+                            .map((subj) {
                           final isSelected =
                               selectedCodes.contains(subj.subjectCode);
                           return FilterChip(
@@ -146,9 +184,14 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                 final instructor = InstructorModel(
                   instructorId: existing?.instructorId,
                   name: nameCtrl.text.trim(),
-                  department: deptCtrl.text.trim(),
+                  department: selectedDepartment!,
                   availability: availCtrl.text.trim(),
-                  teachableSubjectCodes: selectedCodes.toList()..sort(),
+                  teachableSubjectCodes: (selectedCodes
+                          .where((code) => _availableSubjects.any((s) =>
+                              s.subjectCode == code &&
+                              s.department == selectedDepartment))
+                          .toList()
+                        ..sort()),
                 );
                 try {
                   if (isEdit) {
@@ -180,7 +223,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -195,7 +238,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF022249),
                       ),
                     ),
                     Text(
@@ -205,7 +248,7 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
+                  backgroundColor: const Color(0xFF022249),
                 ),
                 onPressed: () => _openInstructorDialog(),
                 icon: const Icon(Icons.add),
@@ -235,9 +278,9 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                       )
                     : Card(
                         child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                          
                           child: SingleChildScrollView(
-                            child: DataTable(
+                            child: AdaptiveDataTable(
                               dataRowMaxHeight: 64,
                               columns: const [
                                 DataColumn(label: Text('ID')),
@@ -290,12 +333,24 @@ class _InstructorsScreenState extends State<InstructorsScreen> {
                                         icon: const Icon(Icons.delete_outline,
                                             color: Colors.red),
                                         onPressed: () async {
-                                          if (inst.instructorId != null) {
-                                            await ResourceService.instance
-                                                .deleteInstructor(
-                                                    inst.instructorId!);
-                                            _loadData();
-                                          }
+                                          if (inst.instructorId == null) return;
+                                          final count = await ResourceService
+                                              .instance
+                                              .countSchedules(
+                                                  instructorId:
+                                                      inst.instructorId);
+                                          if (!context.mounted) return;
+                                          final ok = await confirmDelete(
+                                            context,
+                                            entity: 'Instructor',
+                                            itemLabel: inst.name,
+                                            scheduleCount: count,
+                                          );
+                                          if (!ok) return;
+                                          await ResourceService.instance
+                                              .deleteInstructor(
+                                                  inst.instructorId!);
+                                          _loadData();
                                         },
                                       ),
                                     ],

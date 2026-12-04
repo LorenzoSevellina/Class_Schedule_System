@@ -7,6 +7,8 @@ import '../models/section_model.dart';
 import '../models/subject_model.dart';
 import '../services/resource_service.dart';
 import '../services/schedule_service.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 class SchedulesScreen extends StatefulWidget {
   const SchedulesScreen({super.key});
@@ -278,7 +280,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
     final isEditing = _editingScheduleId != null;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -289,7 +291,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
             style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
+              color: Color(0xFF022249),
             ),
           ),
           const Text(
@@ -317,7 +319,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                     children: [
                       // Dropdown for subjects
                       SizedBox(
-                        width: 280,
+                        width: Responsive.fieldWidth(context, 280),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           initialValue: _selectedSubjectCode,
@@ -346,7 +348,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       //Teacher dropdown
                       SizedBox(
-                        width: 280,
+                        width: Responsive.fieldWidth(context, 280),
                         child: DropdownButtonFormField<int>(
                           isExpanded: true,
                           initialValue: _selectedInstructorId,
@@ -378,7 +380,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       //Room dropdown
                       SizedBox(
-                        width: 240,
+                        width: Responsive.fieldWidth(context, 240),
                         child: DropdownButtonFormField<int>(
                           isExpanded: true,
                           initialValue: _selectedRoomId,
@@ -406,7 +408,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       // Grade & section dropdown
                       SizedBox(
-                        width: 250,
+                        width: Responsive.fieldWidth(context, 250),
                         child: DropdownButtonFormField<int>(
                           isExpanded: true,
                           initialValue: _selectedSectionId,
@@ -434,7 +436,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       //day dropdown
                       SizedBox(
-                        width: 160,
+                        width: Responsive.fieldWidth(context, 160),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           initialValue: _selectedDay,
@@ -459,7 +461,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       // Fixed time slot dropdown
                       SizedBox(
-                        width: 240,
+                        width: Responsive.fieldWidth(context, 240),
                         child: DropdownButtonFormField<int>(
                           isExpanded: true,
                           initialValue: _selectedTimeSlotIndex,
@@ -490,7 +492,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       //Semester dropdown
                       SizedBox(
-                        width: 200,
+                        width: Responsive.fieldWidth(context, 200),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           initialValue: _selectedSemester,
@@ -517,7 +519,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
                       // School year dropdown
                       SizedBox(
-                        width: 180,
+                        width: Responsive.fieldWidth(context, 180),
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           initialValue: _selectedSchoolYear,
@@ -552,7 +554,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: isEditing
                               ? Colors.blue.shade700
-                              : const Color(0xFF0D9488),
+                              : const Color(0xFFEA6A12),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 14,
@@ -639,7 +641,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF022249),
                   ),
                 ),
               ),
@@ -658,7 +660,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
             children: [
               //Search box
               SizedBox(
-                width: 280,
+                width: Responsive.fieldWidth(context, 280),
                 child: TextField(
                   decoration: const InputDecoration(
                     hintText: 'Search schedules...',
@@ -673,7 +675,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
               //Filter by teacher
               SizedBox(
-                width: 210,
+                width: Responsive.fieldWidth(context, 210),
                 child: DropdownButtonFormField<int?>(
                   isExpanded: true,
                   initialValue: _filterTeacherId,
@@ -699,7 +701,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
               //Filter by room
               SizedBox(
-                width: 190,
+                width: Responsive.fieldWidth(context, 190),
                 child: DropdownButtonFormField<int?>(
                   isExpanded: true,
                   initialValue: _filterRoomId,
@@ -725,7 +727,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
               //Filter by subject
               SizedBox(
-                width: 210,
+                width: Responsive.fieldWidth(context, 210),
                 child: DropdownButtonFormField<String?>(
                   isExpanded: true,
                   initialValue: _filterSubjectCode,
@@ -754,7 +756,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
               //Filter by section
               SizedBox(
-                width: 210,
+                width: Responsive.fieldWidth(context, 210),
                 child: DropdownButtonFormField<int?>(
                   isExpanded: true,
                   initialValue: _filterSectionId,
@@ -783,7 +785,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
               //filter by semester
               SizedBox(
-                width: 180,
+                width: Responsive.fieldWidth(context, 180),
                 child: DropdownButtonFormField<String>(
                   isExpanded: true,
                   initialValue: _filterSemester,
@@ -815,8 +817,8 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
                     ),
                   )
                 : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
+                    
+                    child: AdaptiveDataTable(
                       columns: const [
                         DataColumn(label: Text('SUBJECT CODE')),
                         DataColumn(label: Text('SUBJECT NAME')),

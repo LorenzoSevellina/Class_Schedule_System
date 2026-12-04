@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/section_model.dart';
 import '../services/resource_service.dart';
+import '../widgets/confirm_delete.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 class SectionsScreen extends StatefulWidget {
   const SectionsScreen({super.key});
@@ -123,7 +126,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -138,7 +141,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF022249),
                       ),
                     ),
                     Text('Manage student sections, IDs, and grade/year levels'),
@@ -147,7 +150,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
+                  backgroundColor: const Color(0xFF022249),
                 ),
                 onPressed: () => _openSectionDialog(),
                 icon: const Icon(Icons.add),
@@ -176,9 +179,9 @@ class _SectionsScreenState extends State<SectionsScreen> {
                       )
                     : Card(
                         child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                          
                           child: SingleChildScrollView(
-                            child: DataTable(
+                            child: AdaptiveDataTable(
                               columns: const [
                                 DataColumn(label: Text('SECTION ID')),
                                 DataColumn(label: Text('SECTION NAME')),
@@ -207,11 +210,22 @@ class _SectionsScreenState extends State<SectionsScreen> {
                                         icon: const Icon(Icons.delete_outline,
                                             color: Colors.red),
                                         onPressed: () async {
-                                          if (sec.sectionId != null) {
-                                            await ResourceService.instance
-                                                .deleteSection(sec.sectionId!);
-                                            _loadSections();
-                                          }
+                                          if (sec.sectionId == null) return;
+                                          final count = await ResourceService
+                                              .instance
+                                              .countSchedules(
+                                                  sectionId: sec.sectionId);
+                                          if (!context.mounted) return;
+                                          final ok = await confirmDelete(
+                                            context,
+                                            entity: 'Section',
+                                            itemLabel: sec.sectionName,
+                                            scheduleCount: count,
+                                          );
+                                          if (!ok) return;
+                                          await ResourceService.instance
+                                              .deleteSection(sec.sectionId!);
+                                          _loadSections();
                                         },
                                       ),
                                     ],

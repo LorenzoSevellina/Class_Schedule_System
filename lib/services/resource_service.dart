@@ -32,6 +32,7 @@ class ResourceService {
     await db.update(
       'subjects',
       subject.toMap(),
+      where: 'subject_code = ?',
       whereArgs: [subject.subjectCode],
     );
   }
@@ -137,7 +138,7 @@ class ResourceService {
         whereArgs: [instructor.instructorId],
       );
       for (final code in instructor.teachableSubjectCodes) {
-        await txn.insert('instructor_tables', {
+        await txn.insert('instructor_subjects', {
           'instructor_id': instructor.instructorId,
           'subject_code': code,
         });
@@ -153,6 +154,38 @@ class ResourceService {
       where: 'instructor_id = ?',
       whereArgs: [instructorId],
     );
+  }
+
+//-------Counts how many schedules reference a record (used by delete confirmations)
+  Future<int> countSchedules({
+    String? subjectCode,
+    int? instructorId,
+    int? roomId,
+    int? sectionId,
+  }) async {
+    final db = await DatabaseHelper.instance.database;
+    String column;
+    dynamic value;
+    if (subjectCode != null) {
+      column = 'subject_code';
+      value = subjectCode;
+    } else if (instructorId != null) {
+      column = 'instructor_id';
+      value = instructorId;
+    } else if (roomId != null) {
+      column = 'room_id';
+      value = roomId;
+    } else if (sectionId != null) {
+      column = 'section_id';
+      value = sectionId;
+    } else {
+      return 0;
+    }
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM schedules WHERE $column = ?',
+      [value],
+    );
+    return (rows.first['c'] as int?) ?? 0;
   }
 
 //-------Source code for the CRUD operations on the sections

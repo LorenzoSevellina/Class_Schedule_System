@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import '../constants/schedule_constants.dart';
 import '../models/subject_model.dart';
 import '../services/resource_service.dart';
+import '../widgets/confirm_delete.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 class SubjectsScreen extends StatefulWidget{
   const SubjectsScreen({super.key});
@@ -51,7 +55,7 @@ class SubjectsScreen extends StatefulWidget{
     final isEdit = existing != null;
     final codeCtrl = TextEditingController(text: existing?.subjectCode ?? '');
     final nameCtrl = TextEditingController(text: existing?.subjectName ?? '');
-    final deptCtrl = TextEditingController(text: existing?.department ?? '');
+    String? selectedDepartment = existing?.department;
     final descCtrl = TextEditingController(text: existing?.description ?? '');
     int selectedUnits = existing?.units ?? 3;
     final formKey = GlobalKey<FormState>();
@@ -109,14 +113,27 @@ class SubjectsScreen extends StatefulWidget{
                       },
                     ),
                     const SizedBox(height: 12),
-                    TextFormField(
-                      controller: deptCtrl,
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: selectedDepartment,
                       decoration: const InputDecoration(
-                        labelText: 'Department / Category (e.g., Computer Science)',
+                        labelText: 'Department',
                         border: OutlineInputBorder(),
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? 'Required' : null,
+                      items: [
+                        ...ScheduleConstants.departments,
+                        // keep a legacy value so old records can still be edited
+                        if (selectedDepartment != null &&
+                            !ScheduleConstants.departments
+                                .contains(selectedDepartment))
+                          selectedDepartment!,
+                      ]
+                          .map((d) =>
+                              DropdownMenuItem(value: d, child: Text(d)))
+                          .toList(),
+                      onChanged: (val) =>
+                          setDialogState(() => selectedDepartment = val),
+                      validator: (v) => v == null ? 'Required' : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -144,7 +161,7 @@ class SubjectsScreen extends StatefulWidget{
                   subjectCode: codeCtrl.text.trim().toUpperCase(),
                   subjectName: nameCtrl.text.trim(),
                   units: selectedUnits,
-                  department: deptCtrl.text.trim(),
+                  department: selectedDepartment!,
                   description: descCtrl.text.trim().isEmpty
                       ? null
                       : descCtrl.text.trim(),
@@ -177,6 +194,16 @@ class SubjectsScreen extends StatefulWidget{
   }
 
   Future<void> _deleteSubject(SubjectModel subject) async {
+    final count = await ResourceService.instance
+        .countSchedules(subjectCode: subject.subjectCode);
+    if (!mounted) return;
+    final ok = await confirmDelete(
+      context,
+      entity: 'Subject',
+      itemLabel: '${subject.subjectCode} - ${subject.subjectName}',
+      scheduleCount: count,
+    );
+    if (!ok) return;
     await ResourceService.instance.deleteSubject(subject.subjectCode);
     _loadSubjects();
   }
@@ -184,7 +211,7 @@ class SubjectsScreen extends StatefulWidget{
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -199,7 +226,7 @@ class SubjectsScreen extends StatefulWidget{
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF022249),
                       ),
                     ),
                     Text('Manage subjects used in class scheduling'),
@@ -208,7 +235,7 @@ class SubjectsScreen extends StatefulWidget{
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
+                  backgroundColor: const Color(0xFF022249),
                 ),
                 onPressed: () => _openSubjectDialog(),
                 icon: const Icon(Icons.add),
@@ -279,9 +306,9 @@ class SubjectsScreen extends StatefulWidget{
                       )
                     : Card(
                         child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                          
                           child: SingleChildScrollView(
-                            child: DataTable(
+                            child: AdaptiveDataTable(
                               columns: const [
                                 DataColumn(label: Text('CODE')),
                                 DataColumn(label: Text('SUBJECT NAME')),

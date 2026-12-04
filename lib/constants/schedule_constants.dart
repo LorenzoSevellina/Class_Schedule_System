@@ -1,4 +1,21 @@
 class ScheduleConstants {
+  // Fixed department list used by the Subjects and Instructors dropdowns.
+  // Add or rename departments here and both screens update automatically.
+  static const departments = [
+    'Computer Science',
+    'Information Technology',
+    'Information Systems',
+    'Engineering',
+    'Mathematics',
+    'Science',
+    'English',
+    'Filipino',
+    'Social Studies',
+    'Physical Education',
+    'Business',
+    'General Education',
+  ];
+
   static const semesters = [
     '1st Semester',
     '2nd Semester',

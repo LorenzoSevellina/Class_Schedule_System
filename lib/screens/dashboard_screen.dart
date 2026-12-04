@@ -6,6 +6,8 @@ import '../models/section_model.dart';
 import '../models/subject_model.dart';
 import '../services/resource_service.dart';
 import '../services/schedule_service.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 class DashboardScreen extends StatefulWidget {
   final ValueChanged<int> onNavigate;
@@ -81,9 +83,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _schedules.where((s) => s.semester == '2nd Semester').length;
 
     final recentSchedules = _schedules.take(6).toList();
+    final conflictCount = ScheduleService.detectConflicts(_schedules).length;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -99,7 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF022249),
                       ),
                     ),
                     Text(
@@ -127,7 +130,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 value: '${_schedules.length}',
                 subtitle: '1st Sem: $firstSemCount | 2nd Sem: $secondSemCount',
                 icon: Icons.calendar_today_rounded,
-                accentColor: const Color(0xFF0D9488),
+                accentColor: const Color(0xFFEA6A12),
                 onTap: () => widget.onNavigate(1),
               ),
               _StatCard(
@@ -162,6 +165,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 accentColor: Colors.purple.shade700,
                 onTap: () => widget.onNavigate(5),
               ),
+              _StatCard(
+                title: 'Conflicts',
+                value: '$conflictCount',
+                subtitle: conflictCount == 0
+                    ? 'No clashes detected'
+                    : 'Teacher / room / section clashes',
+                icon: Icons.warning_amber_rounded,
+                accentColor:
+                    conflictCount == 0 ? Colors.green.shade700 : Colors.red.shade700,
+                onTap: () => widget.onNavigate(7),
+              ),
             ],
           ),
           const SizedBox(height: 28),
@@ -172,7 +186,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF0F172A),
+              color: Color(0xFF022249),
             ),
           ),
           const SizedBox(height: 12),
@@ -182,7 +196,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0D9488),
+                  backgroundColor: const Color(0xFFEA6A12),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 14,
@@ -234,7 +248,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF022249),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -274,7 +288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF022249),
                   ),
                 ),
               ),
@@ -297,8 +311,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   )
                 : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
+                    
+                    child: AdaptiveDataTable(
                       columns: const [
                         DataColumn(label: Text('SUBJECT')),
                         DataColumn(label: Text('TEACHER')),
@@ -353,7 +367,9 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 220,
+      width: Responsive.isPhone(context)
+          ? (Responsive.width(context) - 28 - 12) / 2
+          : 220,
       child: Card(
         color: Colors.white,
         elevation: 2,
@@ -382,7 +398,7 @@ class _StatCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF022249),
                       ),
                     ),
                   ],
@@ -393,7 +409,7 @@ class _StatCard extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF022249),
                   ),
                 ),
                 const SizedBox(height: 2),

@@ -8,6 +8,8 @@ import '../models/subject_model.dart';
 import '../services/report_print_service.dart';
 import '../services/resource_service.dart';
 import '../services/schedule_service.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 enum ReportType { teacher, room, section, master }
 
@@ -162,7 +164,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -180,7 +182,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF022249),
                     ),
                   ),
                   Text(
@@ -190,7 +192,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
+                  backgroundColor: const Color(0xFF022249),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 14,
@@ -244,7 +246,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 children: [
                   if (_reportType == ReportType.teacher)
                     SizedBox(
-                      width: 280,
+                      width: Responsive.fieldWidth(context, 280),
                       child: DropdownButtonFormField<int>(
                         isExpanded: true,
                         initialValue: _selectedTeacherId,
@@ -267,7 +269,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                   if (_reportType == ReportType.room)
                     SizedBox(
-                      width: 280,
+                      width: Responsive.fieldWidth(context, 280),
                       child: DropdownButtonFormField<int>(
                         isExpanded: true,
                         initialValue: _selectedRoomId,
@@ -289,7 +291,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                   if (_reportType == ReportType.section)
                     SizedBox(
-                      width: 280,
+                      width: Responsive.fieldWidth(context, 280),
                       child: DropdownButtonFormField<int>(
                         isExpanded: true,
                         initialValue: _selectedSectionId,
@@ -311,7 +313,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                     ),
                   SizedBox(
-                    width: 200,
+                    width: Responsive.fieldWidth(context, 200),
                     child: DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: _selectedSemester,
@@ -329,7 +331,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ),
                   ),
                   SizedBox(
-                    width: 200,
+                    width: Responsive.fieldWidth(context, 200),
                     child: DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: _selectedSchoolYear,
@@ -371,7 +373,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0D9488),
+                                color: Color(0xFFEA6A12),
                                 letterSpacing: 1.1,
                               ),
                             ),
@@ -381,7 +383,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF022249),
                               ),
                             ),
                             Text(
@@ -416,10 +418,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     )
                   else
                     SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
+                      
+                      child: AdaptiveDataTable(
                         headingRowColor:
-                            WidgetStateProperty.all(const Color(0xFFF1F5F9)),
+                            WidgetStateProperty.all(const Color(0xFFEEF2F8)),
                         columns: const [
                           DataColumn(label: Text('SUBJECT CODE')),
                           DataColumn(label: Text('SUBJECT NAME')),

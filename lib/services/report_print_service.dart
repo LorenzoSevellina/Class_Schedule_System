@@ -54,7 +54,7 @@ class ReportPrintService {
                       style: pw.TextStyle(
                         fontSize: 10,
                         fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.teal700,
+                        color: PdfColor.fromInt(0xFFEA6A12),
                       ),
                     ),
                     pw.SizedBox(height: 4),
@@ -63,7 +63,7 @@ class ReportPrintService {
                       style: pw.TextStyle(
                         fontSize: 20,
                         fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.blueGrey900,
+                        color: PdfColor.fromInt(0xFF022249),
                       ),
                     ),
                     pw.SizedBox(height: 2),
@@ -115,7 +115,7 @@ class ReportPrintService {
                   fontSize: 9,
                 ),
                 headerDecoration: const pw.BoxDecoration(
-                  color: PdfColors.blueGrey900,
+                  color: PdfColor.fromInt(0xFF022249),
                 ),
                 cellStyle: const pw.TextStyle(fontSize: 9),
                 cellPadding: const pw.EdgeInsets.symmetric(

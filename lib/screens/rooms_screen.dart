@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../constants/schedule_constants.dart';
 import '../models/room_model.dart';
 import '../services/resource_service.dart';
+import '../widgets/confirm_delete.dart';
+import '../widgets/adaptive_data_table.dart';
+import '../theme/responsive.dart';
 
 class RoomsScreen extends StatefulWidget {
   const RoomsScreen({super.key});
@@ -186,7 +189,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
         _allRooms.where((r) => r.status == 'Maintenance').length;
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: Responsive.pagePadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -201,7 +204,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: Color(0xFF022249),
                       ),
                     ),
                     Text('Manage room information, IDs, and availability'),
@@ -210,7 +213,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A),
+                  backgroundColor: const Color(0xFF022249),
                 ),
                 onPressed: () => _openRoomDialog(),
                 icon: const Icon(Icons.add),
@@ -299,9 +302,9 @@ class _RoomsScreenState extends State<RoomsScreen> {
                       )
                     : Card(
                         child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                          
                           child: SingleChildScrollView(
-                            child: DataTable(
+                            child: AdaptiveDataTable(
                               columns: const [
                                 DataColumn(label: Text('ROOM ID')),
                                 DataColumn(label: Text('ROOM NAME')),
@@ -351,11 +354,21 @@ class _RoomsScreenState extends State<RoomsScreen> {
                                         icon: const Icon(Icons.delete_outline,
                                             color: Colors.red),
                                         onPressed: () async {
-                                          if (r.roomId != null) {
-                                            await ResourceService.instance
-                                                .deleteRoom(r.roomId!);
-                                            _loadRooms();
-                                          }
+                                          if (r.roomId == null) return;
+                                          final count = await ResourceService
+                                              .instance
+                                              .countSchedules(roomId: r.roomId);
+                                          if (!context.mounted) return;
+                                          final ok = await confirmDelete(
+                                            context,
+                                            entity: 'Room',
+                                            itemLabel: r.roomName,
+                                            scheduleCount: count,
+                                          );
+                                          if (!ok) return;
+                                          await ResourceService.instance
+                                              .deleteRoom(r.roomId!);
+                                          _loadRooms();
                                         },
                                       ),
                                     ],
