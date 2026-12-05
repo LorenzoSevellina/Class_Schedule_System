@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-/// Frosted-glass container (blurred backdrop + translucent tint + thin border).
+
 class Frosted extends StatelessWidget {
   final Widget child;
   final BorderRadius borderRadius;
@@ -46,8 +46,6 @@ class Frosted extends StatelessWidget {
   }
 }
 
-/// Campus background image with a navy overlay. Falls back to a gradient if
-/// the asset is missing, so the app never breaks without the picture.
 class AppBackground extends StatelessWidget {
   final double overlayOpacity;
   final Widget? child;
@@ -90,7 +88,6 @@ class AppBackground extends StatelessWidget {
   }
 }
 
-/// Round gold "seal" logo used on the login screen and the sidebar.
 class BrandSeal extends StatelessWidget {
   final double size;
   const BrandSeal({super.key, this.size = 44});

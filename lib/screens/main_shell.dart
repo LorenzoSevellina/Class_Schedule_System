@@ -164,9 +164,8 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  // ---------------------------------------------------------------- sidebar
+  // -------------------sidebar
 
-  /// Frosted navigation panel. [expanded] = icon + label, otherwise icon rail.
   Widget _buildSidebar({required bool expanded, bool inDrawer = false}) {
     final user = AuthService.instance.currentUser;
     final username = user?.username ?? 'Admin';
@@ -512,8 +511,6 @@ class _NavItem {
   });
 }
 
-/// Sidebar entry with hover glow, orange gradient pill + glow when selected,
-/// and an icon that scales up when active.
 class _NavTile extends StatefulWidget {
   final _NavItem item;
   final bool selected;
@@ -624,8 +621,6 @@ class _NavTileState extends State<_NavTile> {
   }
 }
 
-/// Item of the phone bottom bar: the selected one grows into an orange pill
-/// that shows its label.
 class _BottomItem extends StatelessWidget {
   final IconData icon;
   final String label;

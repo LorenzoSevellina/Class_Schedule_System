@@ -3,7 +3,7 @@ class SectionModel {
   final String sectionName;
   final String gradeLevel;
 
-  /// Department the section belongs to (null for older, unassigned sections).
+
   final String? department;
 
   SectionModel({

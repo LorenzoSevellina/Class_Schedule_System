@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Asks the admin to confirm a delete. Shows how many schedules will also be
-/// removed (the schedules table uses ON DELETE CASCADE).
+
 Future<bool> confirmDelete(
   BuildContext context, {
   required String entity,

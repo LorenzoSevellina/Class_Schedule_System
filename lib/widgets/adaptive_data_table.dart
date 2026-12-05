@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../theme/responsive.dart';
 
-/// Drop-in replacement for [DataTable].
-/// - Tablet / desktop: a table with a always-visible horizontal scrollbar fixed
-///   at the bottom of the table, so every column can be reached.
-/// - Phone: every row becomes a card (first column = title, last "ACTIONS"
-///   column = buttons), so nothing needs sideways scrolling.
 class AdaptiveDataTable extends StatefulWidget {
   final List<DataColumn> columns;
   final List<DataRow> rows;

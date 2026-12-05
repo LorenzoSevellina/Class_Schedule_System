@@ -91,8 +91,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
         .toList();
   }
 
-  /// Sections that can take the selected subject: same department, or any
-  /// section when the subject is General Education.
+
   List<SectionModel> get _eligibleSections {
     if (_selectedSubjectCode == null) return _sections;
     final match = _subjects.where((s) => s.subjectCode == _selectedSubjectCode);

@@ -1,10 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Screen-size helpers. The whole app switches layout from these breakpoints:
-///   phone   < 600   -> top bar + bottom bar + drawer, cards instead of tables
-///   tablet  < 1000  -> slim icon rail
-///   desktop >= 1000 -> full sidebar
+
 class Responsive {
   static const double phoneMax = 600;
   static const double tabletMax = 1000;
@@ -22,7 +19,7 @@ class Responsive {
     return const EdgeInsets.all(24);
   }
 
-  /// A form field width that never overflows a narrow screen.
+
   static double fieldWidth(BuildContext c, double preferred) {
     final available = width(c) - 84;
     return math.max(160, math.min(preferred, available));

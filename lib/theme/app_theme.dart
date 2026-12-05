@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Color palette taken from the New Era University admission poster:
-/// deep navy panel, orange accent stripe, white, and the gold of the seal.
+
 class AppColors {
   static const navy = Color(0xFF022249);
   static const navyDeep = Color(0xFF05203E);

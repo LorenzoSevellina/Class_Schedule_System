@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 import '../constants/schedule_constants.dart';
 
 class DatabaseHelper {
-  // Singleton instance
+ 
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
 
@@ -30,12 +30,12 @@ class DatabaseHelper {
     );
   }
 
-  // Runs when an existing database file is older than the current version.
+
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
-      // Sections now belong to a department (null = not assigned yet).
+   
       await db.execute('ALTER TABLE sections ADD COLUMN department TEXT');
-      // Days are now stored as full names (Monday, Tuesday, ...).
+   
       for (final entry in ScheduleConstants.legacyDays.entries) {
         await db.update(
           'schedules',
@@ -47,7 +47,7 @@ class DatabaseHelper {
     }
   }
 
-  // Enable Foreign Key constraints in SQLite
+ 
   Future<void> _onConfigure(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON');
   }

@@ -90,7 +90,7 @@ class _SectionsScreenState extends State<SectionsScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Department',
                     helperText:
-                        'Only this department\'s subjects (and General Education) can be scheduled for this section',
+                        'Only this department\'s subjects can be scheduled for this section',
                     helperMaxLines: 3,
                     border: OutlineInputBorder(),
                   ),
