@@ -84,7 +84,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _schedules.where((s) => s.semester == '2nd Semester').length;
 
     final recentSchedules = _schedules.take(6).toList();
-    final conflictCount = ScheduleService.detectConflicts(_schedules).length;
 
     return SingleChildScrollView(
       padding: Responsive.pagePadding(context),
@@ -165,17 +164,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 icon: Icons.class_rounded,
                 accentColor: Colors.purple.shade700,
                 onTap: () => widget.onNavigate(5),
-              ),
-              _StatCard(
-                title: 'Conflicts',
-                value: '$conflictCount',
-                subtitle: conflictCount == 0
-                    ? 'No clashes detected'
-                    : 'Teacher / room / section clashes',
-                icon: Icons.warning_amber_rounded,
-                accentColor:
-                    conflictCount == 0 ? Colors.green.shade700 : Colors.red.shade700,
-                onTap: () => widget.onNavigate(7),
               ),
             ],
           ),

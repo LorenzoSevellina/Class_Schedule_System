@@ -1,35 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:class_schedule_system/main.dart';
 import 'package:class_schedule_system/constants/schedule_constants.dart';
-import 'package:class_schedule_system/models/schedule_model.dart';
+import 'package:class_schedule_system/main.dart';
 import 'package:class_schedule_system/services/schedule_service.dart';
-
-ScheduleModel _sched({
-  int id = 1,
-  String subject = 'CS101',
-  int instructor = 1,
-  int room = 1,
-  int section = 1,
-  String day = 'MWF',
-  String start = '08:00',
-  String end = '09:00',
-  String semester = '1st Semester',
-  String year = '2026-2027',
-}) {
-  return ScheduleModel(
-    scheduleId: id,
-    subjectCode: subject,
-    instructorId: instructor,
-    roomId: room,
-    sectionId: section,
-    day: day,
-    startTime: start,
-    endTime: end,
-    semester: semester,
-    schoolYear: year,
-  );
-}
 
 void main() {
   testWidgets('App opens on the login screen', (WidgetTester tester) async {
@@ -37,86 +10,27 @@ void main() {
     expect(find.text('Sign In'), findsOneWidget);
   });
 
-  group('ScheduleService.detectConflicts', () {
-    test('finds no conflicts when nothing overlaps', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1),
-        _sched(id: 2, instructor: 2, room: 2, section: 2),
-      ]);
-      expect(result, isEmpty);
-    });
-
-    test('detects a teacher conflict', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, room: 1, section: 1),
-        _sched(id: 2, room: 2, section: 2), // same teacher, same time
-      ]);
-      expect(result.length, 1);
-      expect(result.first.type, ConflictType.teacher);
-    });
-
-    test('detects room and section conflicts', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, instructor: 1, room: 1, section: 1),
-        _sched(id: 2, instructor: 2, room: 1, section: 1),
-      ]);
-      final types = result.map((c) => c.type).toSet();
-      expect(types, {ConflictType.room, ConflictType.section});
-    });
-
-    test('MWF overlaps with M but not with TTH', () {
-      final withM = ScheduleService.detectConflicts([
-        _sched(id: 1, day: 'MWF'),
-        _sched(id: 2, day: 'M'),
-      ]);
-      final withTth = ScheduleService.detectConflicts([
-        _sched(id: 1, day: 'MWF'),
-        _sched(id: 2, day: 'TTH'),
-      ]);
-      expect(withM, isNotEmpty);
-      expect(withTth, isEmpty);
-    });
-
-    test('back-to-back classes are not a conflict', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, start: '08:00', end: '09:00'),
-        _sched(id: 2, start: '09:00', end: '10:00'),
-      ]);
-      expect(result, isEmpty);
-    });
-
-    test('different semesters never conflict', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, semester: '1st Semester'),
-        _sched(id: 2, semester: '2nd Semester'),
-      ]);
-      expect(result, isEmpty);
-    });
-  });
-
-  group('Full day names', () {
-    test('Monday / Wednesday / Friday overlaps with Monday only', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, day: 'Monday / Wednesday / Friday'),
-        _sched(id: 2, day: 'Monday'),
-      ]);
-      expect(result, isNotEmpty);
+  group('Day overlap', () {
+    test('Monday / Wednesday / Friday overlaps with Monday', () {
+      expect(
+        ScheduleService.daysOverlap('Monday / Wednesday / Friday', 'Monday'),
+        isTrue,
+      );
     });
 
     test('Tuesday / Thursday does not overlap with Monday', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, day: 'Tuesday / Thursday'),
-        _sched(id: 2, day: 'Monday'),
-      ]);
-      expect(result, isEmpty);
+      expect(ScheduleService.daysOverlap('Tuesday / Thursday', 'Monday'),
+          isFalse);
     });
 
-    test('Thursday does not clash with Tuesday', () {
-      final result = ScheduleService.detectConflicts([
-        _sched(id: 1, day: 'Tuesday'),
-        _sched(id: 2, day: 'Thursday'),
-      ]);
-      expect(result, isEmpty);
+    test('Thursday does not overlap with Tuesday', () {
+      expect(ScheduleService.daysOverlap('Thursday', 'Tuesday'), isFalse);
+    });
+
+    test('old short codes still work', () {
+      expect(ScheduleService.daysOverlap('MWF', 'M'), isTrue);
+      expect(ScheduleService.daysOverlap('MWF', 'TTH'), isFalse);
+      expect(ScheduleService.daysOverlap('MWF', 'Monday'), isTrue);
     });
 
     test('old short codes are shown as full names', () {
@@ -124,6 +38,18 @@ void main() {
           'Monday / Wednesday / Friday');
       expect(ScheduleConstants.normalizeDay('TH'), 'Thursday');
       expect(ScheduleConstants.normalizeDay('Friday'), 'Friday');
+    });
+  });
+
+  group('Time overlap', () {
+    test('overlapping times clash', () {
+      expect(ScheduleService.timesOverlap('08:00', '09:30', '09:00', '10:00'),
+          isTrue);
+    });
+
+    test('back-to-back classes do not clash', () {
+      expect(ScheduleService.timesOverlap('08:00', '09:00', '09:00', '10:00'),
+          isFalse);
     });
   });
 

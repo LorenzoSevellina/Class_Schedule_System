@@ -91,7 +91,7 @@ class ScheduleService {
     return days;
   }
 
-  static bool _daysOverlap(String dayA, String dayB) {
+  static bool daysOverlap(String dayA, String dayB) {
     final setA = _expandDays(dayA);
     final setB = _expandDays(dayB);
     return setA.intersection(setB).isNotEmpty;
@@ -102,7 +102,7 @@ class ScheduleService {
     return int.parse(parts[0]) * 60 + int.parse(parts[1]);
   }
 
-  static bool _timesOverlap(
+  static bool timesOverlap(
     String startA,
     String endA,
     String startB,
@@ -174,8 +174,8 @@ class ScheduleService {
         continue;
       }
 
-      if (!_daysOverlap(candidate.day, existing.day)) continue;
-      if (!_timesOverlap(
+      if (!daysOverlap(candidate.day, existing.day)) continue;
+      if (!timesOverlap(
         candidate.startTime,
         candidate.endTime,
         existing.startTime,
@@ -220,45 +220,6 @@ class ScheduleService {
     return conflicts;
   }
 
-  /// Scans saved schedules (same semester + school year only) and returns every
-  /// teacher, room and section clash. Pure function so it can be unit tested.
-  static List<ScheduleConflict> detectConflicts(List<ScheduleModel> schedules) {
-    final conflicts = <ScheduleConflict>[];
-    for (int i = 0; i < schedules.length; i++) {
-      for (int j = i + 1; j < schedules.length; j++) {
-        final a = schedules[i];
-        final b = schedules[j];
-        if (a.semester != b.semester || a.schoolYear != b.schoolYear) continue;
-        if (!_daysOverlap(a.day, b.day)) continue;
-        if (!_timesOverlap(a.startTime, a.endTime, b.startTime, b.endTime)) {
-          continue;
-        }
-        if (a.instructorId == b.instructorId) {
-          conflicts.add(ScheduleConflict(
-              type: ConflictType.teacher, first: a, second: b));
-        }
-        if (a.roomId == b.roomId) {
-          conflicts.add(
-              ScheduleConflict(type: ConflictType.room, first: a, second: b));
-        }
-        if (a.sectionId == b.sectionId) {
-          conflicts.add(ScheduleConflict(
-              type: ConflictType.section, first: a, second: b));
-        }
-      }
-    }
-    return conflicts;
-  }
-
-  Future<List<ScheduleConflict>> getAllConflicts({
-    String? schoolYear,
-    String? semester,
-  }) async {
-    final schedules =
-        await getSchedules(schoolYear: schoolYear, semester: semester);
-    return detectConflicts(schedules);
-  }
-
   Future<void> insertSchedule(ScheduleModel schedule) async {
     final db = await DatabaseHelper.instance.database;
     await db.insert('schedules', schedule.toMap());
@@ -281,42 +242,5 @@ class ScheduleService {
       where: 'schedule_id = ?',
       whereArgs: [scheduleId],
     );
-  }
-}
-
-enum ConflictType { teacher, room, section }
-
-class ScheduleConflict {
-  final ConflictType type;
-  final ScheduleModel first;
-  final ScheduleModel second;
-
-  const ScheduleConflict({
-    required this.type,
-    required this.first,
-    required this.second,
-  });
-
-  String get label {
-    switch (type) {
-      case ConflictType.teacher:
-        return 'Teacher Conflict';
-      case ConflictType.room:
-        return 'Room Conflict';
-      case ConflictType.section:
-        return 'Section Conflict';
-    }
-  }
-
-  /// The shared resource that clashes (teacher, room or section name).
-  String get resourceName {
-    switch (type) {
-      case ConflictType.teacher:
-        return first.instructorName ?? 'Teacher #${first.instructorId}';
-      case ConflictType.room:
-        return first.roomName ?? 'Room #${first.roomId}';
-      case ConflictType.section:
-        return first.sectionName ?? 'Section #${first.sectionId}';
-    }
   }
 }
